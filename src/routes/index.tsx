@@ -569,7 +569,7 @@ function Index() {
               </p>
               <div className="space-y-4">
                 <ContactRow icon={Phone} label="Telefone / WhatsApp" value="+55 47 9709-0562" href={whatsappUrl} />
-                <ContactRow icon={Mail} label="E-mail" value="dallcandidoconstrucoes@gmail.com" href="mailto:dallcandidoconstrucoes@gmail.com" />
+                <ContactRow icon={Mail} label="E-mail" value="contato@dallcandido.com.br" href="mailto:contato@dallcandido.com.br" />
                 <ContactRow icon={MapPin} label="Localização" value="Forquilhinha, SC, 88850-000, Brasil" href={googleMapsUrl} />
               </div>
             </div>
@@ -584,7 +584,7 @@ function Index() {
                 Falar no WhatsApp agora
               </a>
               <a
-                href="mailto:dallcandidoconstrucoes@gmail.com"
+                href="mailto:contato@dallcandido.com.br"
                 className="block p-6 rounded-2xl text-center font-semibold text-lg border border-border bg-card hover:bg-secondary transition"
               >
                 Enviar e-mail
