@@ -186,8 +186,8 @@ function Index() {
       ? driveImages.map((i) => ({
           id: i.id,
           type: i.type,
-          src: i.embed_url,
-          thumb: i.thumbnail_url || i.embed_url,
+          src: i.type === "video" ? i.embed_url : `https://lh3.googleusercontent.com/d/${i.id}=w1600`,
+          thumb: i.thumbnail_url || `https://lh3.googleusercontent.com/d/${i.id}=w600`,
           label: prettyLabel(i.name),
         }))
       : gallery.map((g) => ({
