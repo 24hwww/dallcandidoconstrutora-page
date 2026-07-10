@@ -108,26 +108,54 @@ const googleReviews = [
 ];
 
 const GALLERY_ENDPOINT =
-  "https://script.google.com/macros/s/AKfycbzUt2zsYfy-jYqvzv6RN_pdvYuum4xfgh0v8ISoifa8F5F5DHpnQMYcPr7QEO5ZWghO/exec";
+  "https://script.google.com/macros/s/AKfycbxOPzajL9ele6SJt701JK1dymIBYy1F-rs7KvyY-l28xzvrb7CdXiw7omiOBNVhaQ_5/exec";
 
 type DriveItem = {
   id: string;
   name: string;
   type: string;
+  mime_type: string;
   thumbnail_url: string;
   embed_url: string;
+  download_url: string;
+  view_url: string;
+  size_bytes: number;
+  folder_name: string;
 };
+
+type GalleryResponse = {
+  meta: {
+    folder_id: string;
+    total: number;
+    page: number;
+    limit: number;
+    pages: number;
+  };
+  items: DriveItem[];
+};
+
+async function fetchGalleryPage(page: number): Promise<GalleryResponse> {
+  const url = new URL(GALLERY_ENDPOINT);
+  url.searchParams.set("page", String(page));
+  url.searchParams.set("limit", "100");
+  const res = await fetch(url.toString(), { redirect: "follow" });
+  if (!res.ok) throw new Error(`Falha ao carregar galeria: ${res.status}`);
+  return res.json();
+}
 
 async function fetchGallery(): Promise<DriveItem[]> {
   try {
-    const res = await fetch(GALLERY_ENDPOINT, {
-      method: "GET",
-      redirect: "follow",
-    });
-    if (!res.ok) throw new Error(`Falha ao carregar galeria: ${res.status}`);
-    const json = await res.json();
-    console.log("Galeria do Google Drive carregada com sucesso:", json);
-    return (json.items || []).filter((i: DriveItem) => i.type === "image" || i.type === "video");
+    const first = await fetchGalleryPage(1);
+    let allItems = (first.items || []).filter((i: DriveItem) => i.type === "image" || i.type === "video");
+
+    const totalPages = first.meta?.pages || 1;
+    for (let p = 2; p <= totalPages; p++) {
+      const next = await fetchGalleryPage(p);
+      allItems = allItems.concat((next.items || []).filter((i: DriveItem) => i.type === "image" || i.type === "video"));
+    }
+
+    console.log(`Galeria do Google Drive carregada: ${allItems.length} itens`);
+    return allItems;
   } catch (error) {
     console.error("Erro na requisição da galeria do Google Drive:", error);
     throw error;
@@ -158,8 +186,8 @@ function Index() {
       ? driveImages.map((i) => ({
           id: i.id,
           type: i.type,
-          src: i.type === "video" ? i.embed_url : `https://lh3.googleusercontent.com/d/${i.id}=w1600`,
-          thumb: i.type === "video" ? (i.thumbnail_url || `https://lh3.googleusercontent.com/d/${i.id}=w600`) : `https://lh3.googleusercontent.com/d/${i.id}=w600`,
+          src: i.embed_url,
+          thumb: i.thumbnail_url || i.embed_url,
           label: prettyLabel(i.name),
         }))
       : gallery.map((g) => ({
