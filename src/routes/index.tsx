@@ -1,7 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState, useCallback } from "react";
-import { X, ChevronLeft, ChevronRight, Star, ExternalLink, Play } from "lucide-react";
+import { X, ChevronLeft, ChevronRight, Star, ExternalLink, Play, FileDown } from "lucide-react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Navigation, Pagination, Keyboard } from "swiper/modules";
 
@@ -171,7 +171,7 @@ function prettyLabel(name: string) {
 const whatsappNumber = "554797090562";
 const whatsappMsg = encodeURIComponent("Olá! Gostaria de solicitar um orçamento.");
 const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${whatsappMsg}`;
-const googleReviewUrl = "https://g.page/r/CeLZhFvxJ7XyEAE/review";
+const googleReviewUrl = "https://g.page/r/CfSvBcbJbG_nEAI/review";
 const googleMapsUrl = "https://share.google/fG7WLTkcU2DUK1VuZ";
 
 function Index() {
@@ -649,6 +649,10 @@ function Index() {
             <a href={googleReviewUrl} target="_blank" rel="noreferrer" className="hover:text-primary transition flex items-center gap-1">
               <GoogleIcon className="w-3.5 h-3.5" /> Avaliações Google
             </a>
+            <span>·</span>
+            <Link to="/gerar" className="hover:text-primary transition flex items-center gap-1">
+              <FileDown className="w-3.5 h-3.5" /> Gerar Orçamento
+            </Link>
           </div>
           <p className="text-sm text-muted-foreground">
             © {new Date().getFullYear()} Dall' Candido Construtora. Todos os direitos reservados.
