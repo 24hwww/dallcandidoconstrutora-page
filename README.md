@@ -1,6 +1,6 @@
-# Dall Cândido Construtora - Website
+# Dall Candido Construtora - Website
 
-Sitio web oficial para la constructora Dall Cândido Construtora, desarrollado con tecnologías web modernas y de alto rendimiento.
+Sitio web oficial para la constructora Dall Candido Construtora, desarrollado con tecnologías web modernas y de alto rendimiento.
 
 ## 🛠️ Stack Tecnológico
 
