@@ -51,9 +51,9 @@ type ItemFormData = z.infer<typeof itemSchema>;
 
 // ── Company defaults ─────────────────────────────────────────────────
 const COMPANY = {
-  razaoSocial: "Dall' Candido Construtora ME",
-  cnpj: "51.830.801/0001-06",
-  endereco: "Rua dos Ipês, 215 — Forquilhinha, CEP 88850-000, SC",
+  razaoSocial: "Dall' Candido Construtora LTDA",
+  cnpj: "63.018.257/0001-00",
+  endereco: "Rua dos Pandas, 264 — Cidade Alta, Forquilhinha, SC",
   telefone: "(47) 9709-0562",
   email: "contato@dallcandido.com.br",
   site: "www.dallcandido.com.br",
