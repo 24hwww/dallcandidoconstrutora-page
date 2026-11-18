@@ -175,7 +175,7 @@ const googleReviewUrl = "https://g.page/r/CfSvBcbJbG_nEAI/review";
 const googleMapsUrl = "https://share.google/fG7WLTkcU2DUK1VuZ";
 
 function Index() {
-  const { data: driveImages } = useQuery({
+  const { data: driveImages, status: galleryStatus } = useQuery({
     queryKey: ["gallery"],
     queryFn: fetchGallery,
     staleTime: 1000 * 60 * 10,
@@ -363,7 +363,7 @@ function Index() {
       </section>
 
       {/* OBRAS / GALERIA */}
-      <section id="obras" className="py-24 px-6 bg-card/30 border-y border-border">
+      <section id="obras" data-gallery-status={galleryStatus} className="py-24 px-6 bg-card/30 border-y border-border">
         <div className="max-w-7xl mx-auto">
           <div className="max-w-2xl mb-16">
             <p className="text-primary text-sm font-semibold tracking-widest uppercase mb-3">Portfólio</p>

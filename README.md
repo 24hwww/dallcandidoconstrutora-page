@@ -23,7 +23,8 @@ Sigue los siguientes pasos para clonar, instalar dependencias y levantar el proy
 ### Prerrequisitos
 
 Debes tener instalado en tu sistema:
-- **Node.js** (versión v18 o superior recomendada) o **Bun**.
+
+- **Node.js 24 LTS** (también para el build con Bun).
 
 ### 1. Instalar Dependencias
 
@@ -63,6 +64,15 @@ npm run build
 bun run build
 ```
 
+Después de Vite, el build abre `/` y `/gerar` en Chromium y guarda su contenido en HTML
+estático. En Linux x64 se usa el Chromium incluido; en otras plataformas configura
+`CHROMIUM_PATH` con la ruta a un Chrome o Chromium instalado.
+
+La portada espera hasta 20 segundos por la consulta de Google Drive. Si Drive falla o
+tarda más, el HTML conserva las fotos locales. Con JavaScript activo, la galería vuelve
+a consultar Drive en el navegador: añadir fotos no requiere desplegar de nuevo, salvo
+para actualizar la copia que se sirve sin JavaScript.
+
 ### 4. Probar la Compilación de Producción Localmente
 
 Para previsualizar localmente la compilación de producción generada:
@@ -89,16 +99,12 @@ Este proyecto incluye compatibilidad nativa con Cloudflare Pages mediante un arc
    - **Framework preset**: `Vite` (o `None` si configuras manualmente)
    - **Build command**: `npm run build` o `bun run build`
    - **Build output directory**: `dist`
-4. En **Environment variables** (opcional):
-   - Configura la versión de Node.js si es necesario (`NODE_VERSION`).
+4. En **Environment variables**, configura `NODE_VERSION` en `24`.
 5. Haz clic en **Save and Deploy**.
 
 > [!NOTE]
-> **Enrutamiento SPA en Cloudflare:**  
-> Las aplicaciones SPA con rutas dinámicas del cliente necesitan que todas las peticiones sean redirigidas al `index.html`. Esto ya está configurado automáticamente a través del archivo [public/_redirects](file:///home/soporte24hwww/Documentos/GitHub/dallcandidoconstrutora-page/public/_redirects), el cual contiene la regla:
-> ```text
-> /*    /index.html    200
-> ```
+> Cloudflare Pages sirve los archivos estáticos de cada ruta y aplica su fallback SPA
+> nativo a las rutas sin archivo. No añadas una regla global que oculte `/gerar.html`.
 
 ---
 
@@ -117,12 +123,5 @@ Este proyecto cuenta con soporte para ser desplegado en **Vercel** de manera sim
 4. Haz clic en **Deploy**.
 
 > [!NOTE]
-> **Enrutamiento SPA en Vercel:**  
-> Para evitar errores `404 Not Found` al recargar páginas o acceder directamente a subrutas en Vercel, hemos configurado un archivo [vercel.json](file:///home/soporte24hwww/Documentos/GitHub/dallcandidoconstrutora-page/vercel.json) en la raíz del proyecto que redirige de forma segura todas las rutas entrantes al punto de entrada index:
-> ```json
-> {
->   "rewrites": [
->     { "source": "/(.*)", "destination": "/index.html" }
->   ]
-> }
-> ```
+> Usa Node.js 24.x para el build. [vercel.json](vercel.json) envía `/gerar` a su
+> propio HTML antes de aplicar la regla SPA general.
