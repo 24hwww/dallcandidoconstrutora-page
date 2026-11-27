@@ -1,1 +1,11 @@
-# Pages serves matching static files first, with its native SPA fallback for other paths.
+# Redireciona endereços antigos ou inferidos das seções para a home canônica.
+# As rotas válidas são arquivos estáticos (/ e /gerar); caminhos desconhecidos usam 404.html.
+/servicos /#servicos 301
+/obras /#obras 301
+/avaliacoes /#avaliacoes 301
+/sobre /#sobre 301
+/contato /#contato 301
+/orcamento /#contato 301
+/or%C3%A7amento /#contato 301
+/home / 301
+/index / 301

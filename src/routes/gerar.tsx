@@ -46,13 +46,14 @@ const formSchema = z.object({
   observacoes: z.string().optional(),
 });
 
-type FormData = z.infer<typeof formSchema>;
+type FormInput = z.input<typeof formSchema>;
+type FormData = z.output<typeof formSchema>;
 type ItemFormData = z.infer<typeof itemSchema>;
 
 // ── Company defaults ─────────────────────────────────────────────────
 const COMPANY = {
   razaoSocial: "Dall' Candido Construtora LTDA",
-  cnpj: "63.018.257/0001-00",
+  cnpj: "63.018.257/0001-90",
   endereco: "Rua dos Pandas, 264 — Cidade Alta, Forquilhinha, SC",
   telefone: "(47) 9709-0562",
   email: "contato@dallcandido.com.br",
@@ -65,7 +66,7 @@ export const Route = createFileRoute("/gerar")({
 });
 
 function GerarOrcamento() {
-  const form = useForm<FormData>({
+  const form = useForm<FormInput, any, FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       numeroOrcamento: "0001",
@@ -243,9 +244,7 @@ function GerarOrcamento() {
       body: tableData,
       margin: { left: M, right: M },
       styles: { fontSize: 8, cellPadding: 2, lineColor: [0, 0, 0], lineWidth: 0.3 },
-      drawCellLine: true,
       headStyles: { fillColor: [50, 50, 50], textColor: 255, fontStyle: "bold" },
-      drawCellLine: true,
       columnStyles: {
         0: { halign: "center", cellWidth: 10 },
         2: { halign: "center", cellWidth: 15 },
@@ -349,8 +348,14 @@ function GerarOrcamento() {
             </a>
             <div className="w-px h-6 bg-border" />
             <div className="flex items-center gap-2">
-              <img src="/logo-square.png" alt="Logo" className="h-8 w-auto" />
-              <span className="text-sm font-semibold">Gerar Orçamento</span>
+              <img
+                src="/logo-square.png"
+                alt="Dall' Candido Construtora"
+                width={480}
+                height={347}
+                className="h-8 w-auto"
+              />
+              <h1 className="text-sm font-semibold">Gerar Orçamento</h1>
             </div>
           </div>
         </div>

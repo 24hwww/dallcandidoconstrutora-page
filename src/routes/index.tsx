@@ -1,7 +1,7 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState, useCallback } from "react";
-import { X, ChevronLeft, ChevronRight, Star, ExternalLink, Play, FileDown } from "lucide-react";
+import { X, Star, ExternalLink, Play, FileDown } from "lucide-react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Navigation, Pagination, Keyboard } from "swiper/modules";
 
@@ -57,6 +57,67 @@ const services = [
   { icon: Maximize2, title: "Ampliações", desc: "Aumente sua área construída com segurança." },
   { icon: Sparkles, title: "Acabamentos", desc: "Detalhes finos que valorizam o imóvel." },
   { icon: HardHat, title: "Obras em Geral", desc: "Soluções completas para sua construção." },
+];
+
+const processSteps = [
+  {
+    step: "01",
+    title: "Escuta e visita técnica",
+    desc: "Entendemos o objetivo, medimos o espaço e avaliamos as condições da obra.",
+  },
+  {
+    step: "02",
+    title: "Escopo e orçamento",
+    desc: "Organizamos etapas, materiais, prazos e investimento de forma clara.",
+  },
+  {
+    step: "03",
+    title: "Execução acompanhada",
+    desc: "Equipe alinhada, acompanhamento das fases e comunicação constante.",
+  },
+  {
+    step: "04",
+    title: "Entrega e acabamento",
+    desc: "Revisão final dos detalhes para entregar o ambiente pronto para uso.",
+  },
+];
+
+const serviceCities = [
+  { name: "Forquilhinha", desc: "Base da construtora e atendimento completo para obras residenciais e comerciais." },
+  { name: "Criciúma", desc: "Construção, reformas, ampliações e acabamentos para casas e empresas." },
+  { name: "Nova Veneza", desc: "Projetos residenciais, áreas gourmet e reformas com planejamento." },
+  { name: "Maracajá", desc: "Atendimento regional para construção e modernização de imóveis." },
+  { name: "Araranguá", desc: "Soluções para obras novas, reformas e melhorias de ambientes." },
+  { name: "Içara", desc: "Equipe disponível para projetos residenciais e comerciais na região." },
+  { name: "Cocal do Sul", desc: "Construção e reforma com acompanhamento próximo do início à entrega." },
+];
+
+const faqs = [
+  {
+    question: "A construtora atende quais cidades?",
+    answer:
+      "Atendemos Forquilhinha, Criciúma, Nova Veneza, Maracajá, Araranguá, Içara, Cocal do Sul e outras cidades do sul de Santa Catarina.",
+  },
+  {
+    question: "Como solicitar um orçamento?",
+    answer:
+      "Você pode chamar no WhatsApp +55 47 9709-0562 ou enviar e-mail para contato@dallcandido.com.br informando o tipo de obra, a cidade e o prazo desejado.",
+  },
+  {
+    question: "Quais tipos de obra a Dall' Candido realiza?",
+    answer:
+      "Realizamos construção de casas e sobrados, reformas residenciais e comerciais, cozinhas, áreas gourmet, ampliações, acabamentos e obras em geral.",
+  },
+  {
+    question: "A obra tem planejamento de escopo e prazo?",
+    answer:
+      "Sim. Cada projeto é planejado com escopo, etapas e prazos alinhados antes do início, com acompanhamento durante a execução.",
+  },
+  {
+    question: "O atendimento inclui acompanhamento da obra?",
+    answer:
+      "Sim. A equipe acompanha as fases da obra e mantém comunicação com o cliente do planejamento à entrega.",
+  },
 ];
 
 const gallery = [
@@ -183,13 +244,16 @@ function Index() {
 
   const galleryItems =
     driveImages && driveImages.length > 0
-      ? driveImages.map((i) => ({
-          id: i.id,
-          type: i.type,
-          src: i.type === "video" ? i.embed_url : `https://lh3.googleusercontent.com/d/${i.id}=w1600`,
-          thumb: i.thumbnail_url || `https://lh3.googleusercontent.com/d/${i.id}=w600`,
-          label: prettyLabel(i.name),
-        }))
+      ? driveImages.map((item, index) => {
+          const label = prettyLabel(item.name);
+          return {
+            id: item.id,
+            type: item.type,
+            src: item.type === "video" ? item.embed_url : `https://lh3.googleusercontent.com/d/${item.id}=w1600`,
+            thumb: item.thumbnail_url || `https://lh3.googleusercontent.com/d/${item.id}=w600`,
+            label: label === "Obra Realizada" ? `Obra realizada ${index + 1}` : label,
+          };
+        })
       : gallery.map((g) => ({
           ...g,
           type: "image",
@@ -247,14 +311,19 @@ function Index() {
             <img
               src="/logo-square.png"
               alt="Dall' Candido Construtora"
+              width={480}
+              height={347}
+              decoding="async"
               className={`w-auto transition-all duration-300 ${isScrolled ? "h-10 md:h-12" : "h-16 md:h-20"}`}
             />
           </a>
-          <nav className="hidden md:flex items-center gap-8 text-sm">
+          <nav aria-label="Navegação principal" className="hidden md:flex items-center gap-4 lg:gap-6 text-xs lg:text-sm">
             <a href="#servicos" className="text-muted-foreground hover:text-primary transition">Serviços</a>
             <a href="#obras" className="text-muted-foreground hover:text-primary transition">Obras</a>
+            <a href="#regiao" className="text-muted-foreground hover:text-primary transition">Região</a>
             <a href="#avaliacoes" className="text-muted-foreground hover:text-primary transition">Avaliações</a>
             <a href="#sobre" className="text-muted-foreground hover:text-primary transition">Sobre</a>
+            <a href="#faq" className="text-muted-foreground hover:text-primary transition">FAQ</a>
             <a href="#contato" className="text-muted-foreground hover:text-primary transition">Contato</a>
           </nav>
           <a
@@ -274,6 +343,8 @@ function Index() {
           alt="Casa moderna construída pela Dall' Candido Construtora em Forquilhinha SC"
           width={1920}
           height={1280}
+          fetchPriority="high"
+          decoding="async"
           className="absolute inset-0 w-full h-full object-cover"
         />
         <div className="absolute inset-0" style={{ background: "var(--gradient-hero)" }} />
@@ -286,15 +357,16 @@ function Index() {
               Forquilhinha e região — SC
             </div>
             <h1 className="text-5xl md:text-7xl font-bold leading-[1.05] mb-6">
-              Construímos o lugar onde sua{" "}
+              Construtora em{" "}
               <span className="bg-clip-text text-transparent" style={{ backgroundImage: "var(--gradient-red)" }}>
-                história acontece
-              </span>
-              .
+                Forquilhinha
+              </span>{" "}
+              para casas, reformas e áreas gourmet
             </h1>
             <p className="text-lg text-muted-foreground mb-8 max-w-xl">
-              Especialistas em construção de casas, reformas residenciais e comerciais, cozinhas, áreas gourmet,
-              sobrados, prédios, ampliações e acabamentos. Qualidade, responsabilidade e prazo cumprido.
+              Construímos o lugar onde sua história acontece. Especialistas em construção de casas, reformas
+              residenciais e comerciais, cozinhas, áreas gourmet, sobrados, prédios, ampliações e acabamentos em
+              Forquilhinha, Criciúma e região. Qualidade, responsabilidade e prazo cumprido.
             </p>
             <div className="flex flex-wrap gap-4">
               <a
@@ -336,9 +408,9 @@ function Index() {
         <div className="max-w-7xl mx-auto">
           <div className="max-w-2xl mb-16">
             <p className="text-primary text-sm font-semibold tracking-widest uppercase mb-3">Serviços</p>
-            <h2 className="text-4xl md:text-5xl font-bold mb-4">Soluções completas em construção</h2>
+            <h2 className="text-4xl md:text-5xl font-bold mb-4">Construção e reforma em Forquilhinha e Criciúma</h2>
             <p className="text-muted-foreground text-lg">
-              Da fundação ao último detalhe, entregamos cada etapa da obra com técnica e cuidado.
+              Da fundação ao último detalhe, entregamos cada etapa da obra com técnica, cuidado e acompanhamento próximo.
             </p>
           </div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
@@ -362,14 +434,36 @@ function Index() {
         </div>
       </section>
 
+      {/* PROCESSO */}
+      <section id="processo" className="py-24 px-6 border-t border-border/60">
+        <div className="max-w-7xl mx-auto">
+          <div className="max-w-2xl mb-16">
+            <p className="text-primary text-sm font-semibold tracking-widest uppercase mb-3">Como trabalhamos</p>
+            <h2 className="text-4xl md:text-5xl font-bold mb-4">Planejamento claro do orçamento à entrega</h2>
+            <p className="text-muted-foreground text-lg">
+              Um processo objetivo para reduzir imprevistos, organizar a obra e manter você informado em cada fase.
+            </p>
+          </div>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {processSteps.map((item) => (
+              <div key={item.step} className="p-6 rounded-xl bg-card border border-border" style={{ boxShadow: "var(--shadow-card)" }}>
+                <p className="text-primary text-sm font-bold tracking-widest mb-4">{item.step}</p>
+                <h3 className="text-xl font-semibold mb-3">{item.title}</h3>
+                <p className="text-sm text-muted-foreground leading-relaxed">{item.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* OBRAS / GALERIA */}
       <section id="obras" data-gallery-status={galleryStatus} className="py-24 px-6 bg-card/30 border-y border-border">
         <div className="max-w-7xl mx-auto">
           <div className="max-w-2xl mb-16">
             <p className="text-primary text-sm font-semibold tracking-widest uppercase mb-3">Portfólio</p>
-            <h2 className="text-4xl md:text-5xl font-bold mb-4">Obras realizadas</h2>
+            <h2 className="text-4xl md:text-5xl font-bold mb-4">Obras realizadas em Forquilhinha e região</h2>
             <p className="text-muted-foreground text-lg">
-              Cada projeto é uma entrega: planejamento, execução e o orgulho de ver pronto.
+              Cada projeto é uma entrega: planejamento, execução e o orgulho de ver casas, reformas e ambientes prontos.
             </p>
           </div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -378,12 +472,14 @@ function Index() {
                 type="button"
                 key={`${g.label}-${i}`}
                 onClick={() => setLightboxIndex(i)}
+                aria-label={`Abrir ${g.label}`}
                 className="group relative overflow-hidden rounded-xl border border-border aspect-[4/3] text-left"
               >
                 <img
                   src={g.thumb || g.src}
                   alt={`${g.label} — Dall' Candido Construtora Forquilhinha SC`}
                   loading="lazy"
+                  decoding="async"
                   width={1200}
                   height={900}
                   className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
@@ -422,8 +518,53 @@ function Index() {
         </div>
       </section>
 
+      {/* REGIÃO ATENDIDA */}
+      <section id="regiao" className="py-24 px-6">
+        <div className="max-w-7xl mx-auto">
+          <div className="grid lg:grid-cols-[0.9fr_1.4fr] gap-12 items-start">
+            <div>
+              <p className="text-primary text-sm font-semibold tracking-widest uppercase mb-3">Região atendida</p>
+              <h2 className="text-4xl md:text-5xl font-bold mb-4">Áreas atendidas no sul de Santa Catarina</h2>
+              <p className="text-muted-foreground text-lg mb-6">
+                A Dall' Candido Construtora está em Forquilhinha e atende obras residenciais e comerciais em
+                Criciúma e nas cidades vizinhas, com visita técnica, planejamento e acompanhamento da execução.
+              </p>
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-md font-semibold text-primary-foreground transition hover:scale-[1.02]"
+                style={{ background: "var(--gradient-red)", boxShadow: "var(--shadow-red)" }}
+              >
+                Consultar disponibilidade na sua cidade
+              </a>
+            </div>
+            <div className="grid sm:grid-cols-2 gap-4">
+              {serviceCities.map((city) => (
+                <article key={city.name} className="p-5 rounded-xl bg-card border border-border hover:border-primary/50 transition-colors">
+                  <div className="flex items-center gap-2 mb-2">
+                    <MapPin className="w-4 h-4 text-primary shrink-0" />
+                    <h3 className="font-semibold">{city.name}</h3>
+                  </div>
+                  <p className="text-sm text-muted-foreground leading-relaxed">{city.desc}</p>
+                </article>
+              ))}
+              <article className="p-5 rounded-xl border border-primary/40 bg-primary/10">
+                <div className="flex items-center gap-2 mb-2">
+                  <MapPin className="w-4 h-4 text-primary shrink-0" />
+                  <h3 className="font-semibold">Outras cidades da região</h3>
+                </div>
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  Fale com a equipe para confirmar atendimento em outros municípios do sul catarinense.
+                </p>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* AVALIAÇÕES GOOGLE */}
-      <section id="avaliacoes" className="py-24 px-6">
+      <section id="avaliacoes" className="py-24 px-6 bg-card/30 border-y border-border">
         <div className="max-w-7xl mx-auto">
           <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-16">
             <div className="max-w-2xl">
@@ -446,7 +587,7 @@ function Index() {
                 rel="noreferrer"
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md font-medium border border-border bg-card hover:bg-secondary transition text-sm"
               >
-                <img src="/logo-square.png" alt="Google" className="w-5 h-5 object-contain rounded" />
+                <GoogleIcon className="w-5 h-5" />
                 Ver no Google Maps
                 <ExternalLink className="w-4 h-4 opacity-60" />
               </a>
@@ -511,7 +652,7 @@ function Index() {
       </section>
 
       {/* SOBRE */}
-      <section id="sobre" className="py-24 px-6 bg-card/30 border-y border-border">
+      <section id="sobre" className="py-24 px-6">
         <div className="max-w-7xl mx-auto grid lg:grid-cols-2 gap-16 items-center">
           <div className="relative">
             <img
@@ -577,6 +718,34 @@ function Index() {
         </div>
       </section>
 
+      {/* PERGUNTAS FREQUENTES */}
+      <section id="faq" className="py-24 px-6 bg-card/30 border-y border-border">
+        <div className="max-w-5xl mx-auto">
+          <div className="max-w-2xl mb-12">
+            <p className="text-primary text-sm font-semibold tracking-widest uppercase mb-3">Perguntas frequentes</p>
+            <h2 className="text-4xl md:text-5xl font-bold mb-4">Dúvidas comuns antes de começar uma obra</h2>
+            <p className="text-muted-foreground text-lg">
+              Respostas rápidas sobre atendimento, orçamento, planejamento e acompanhamento da construção ou reforma.
+            </p>
+          </div>
+          <div className="space-y-4">
+            {faqs.map((faq, index) => (
+              <details
+                key={faq.question}
+                open={index === 0}
+                className="group rounded-xl border border-border bg-card p-6 open:border-primary/50 transition-colors"
+              >
+                <summary className="cursor-pointer list-none flex items-center justify-between gap-4">
+                  <h3 className="text-lg font-semibold">{faq.question}</h3>
+                  <span className="text-primary text-2xl leading-none transition-transform group-open:rotate-45">+</span>
+                </summary>
+                <p className="mt-4 text-muted-foreground leading-relaxed">{faq.answer}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* CTA / CONTATO */}
       <section id="contato" className="py-24 px-6">
         <div
@@ -595,11 +764,11 @@ function Index() {
               <p className="text-muted-foreground text-lg mb-8">
                 Conte-nos sobre seu projeto. Respondemos rápido e sem compromisso.
               </p>
-              <div className="space-y-4">
+              <address className="space-y-4 not-italic">
                 <ContactRow icon={Phone} label="Telefone / WhatsApp" value="+55 47 9709-0562" href={whatsappUrl} />
                 <ContactRow icon={Mail} label="E-mail" value="contato@dallcandido.com.br" href="mailto:contato@dallcandido.com.br" />
-                <ContactRow icon={MapPin} label="Localização" value="Forquilhinha, SC, 88850-000, Brasil" href={googleMapsUrl} />
-              </div>
+                <ContactRow icon={MapPin} label="Endereço" value="Rua dos Pandas, 264 — Cidade Alta, Forquilhinha/SC" href={googleMapsUrl} />
+              </address>
             </div>
             <div className="flex flex-col gap-4">
               <a
@@ -639,7 +808,15 @@ function Index() {
       <footer className="border-t border-border py-10 px-6">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <img src="/logo-square.png" alt="Dall' Candido Construtora" className="h-16 md:h-20 w-auto" />
+            <img
+              src="/logo-square.png"
+              alt="Dall' Candido Construtora"
+              width={480}
+              height={347}
+              loading="lazy"
+              decoding="async"
+              className="h-16 md:h-20 w-auto"
+            />
           </div>
           <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
             <a href={googleMapsUrl} target="_blank" rel="noreferrer" className="hover:text-primary transition flex items-center gap-1">
@@ -650,13 +827,14 @@ function Index() {
               <GoogleIcon className="w-3.5 h-3.5" /> Avaliações Google
             </a>
             <span>·</span>
-            <Link to="/gerar" className="hover:text-primary transition flex items-center gap-1">
+            <a href="/gerar" rel="nofollow" className="hover:text-primary transition flex items-center gap-1">
               <FileDown className="w-3.5 h-3.5" /> Gerar Orçamento
-            </Link>
+            </a>
           </div>
-          <p className="text-sm text-muted-foreground">
-            © {new Date().getFullYear()} Dall' Candido Construtora. Todos os direitos reservados.
-          </p>
+          <div className="text-center md:text-right text-sm text-muted-foreground">
+            <p>© {new Date().getFullYear()} Dall' Candido Construtora LTDA</p>
+            <p className="mt-1">CNPJ 63.018.257/0001-90 · Forquilhinha, SC</p>
+          </div>
         </div>
       </footer>
 
@@ -764,6 +942,7 @@ function Index() {
                     <div className="w-full h-full flex flex-col items-center justify-center gap-4">
                       <iframe
                         src={item.src}
+                        title={`${item.label} — vídeo da obra`}
                         className="w-full max-w-4xl aspect-video rounded-lg shadow-2xl border-0"
                         allow="autoplay; encrypted-media"
                         allowFullScreen

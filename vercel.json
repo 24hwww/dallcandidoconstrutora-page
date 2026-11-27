@@ -1,6 +1,15 @@
 {
-  "rewrites": [
-    { "source": "/gerar", "destination": "/gerar.html" },
-    { "source": "/(.*)", "destination": "/index.html" }
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "redirects": [
+    { "source": "/servicos", "destination": "/#servicos", "permanent": true },
+    { "source": "/obras", "destination": "/#obras", "permanent": true },
+    { "source": "/avaliacoes", "destination": "/#avaliacoes", "permanent": true },
+    { "source": "/sobre", "destination": "/#sobre", "permanent": true },
+    { "source": "/contato", "destination": "/#contato", "permanent": true },
+    { "source": "/orcamento", "destination": "/#contato", "permanent": true },
+    { "source": "/home", "destination": "/", "permanent": true },
+    { "source": "/index", "destination": "/", "permanent": true }
   ]
 }

@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
 
+# /gerar permanece rastreável para que o Google veja a diretriz noindex da página.
+# O sitemap lista somente a página pública canônica.
 Sitemap: https://dallcandido.com.br/sitemap.xml

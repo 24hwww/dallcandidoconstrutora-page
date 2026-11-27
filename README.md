@@ -89,7 +89,7 @@ bun run preview
 
 ## 🚀 Despliegue en Cloudflare Pages
 
-Este proyecto incluye compatibilidad nativa con Cloudflare Pages mediante un archivo de configuración `wrangler.toml` y reglas de enrutamiento SPA.
+Este proyecto incluye compatibilidad nativa con Cloudflare Pages mediante `wrangler.toml`, páginas estáticas prerenderizadas, redirecciones controladas y un `404.html` real.
 
 ### Configuración del Proyecto en Cloudflare Dashboard:
 
@@ -103,8 +103,11 @@ Este proyecto incluye compatibilidad nativa con Cloudflare Pages mediante un arc
 5. Haz clic en **Save and Deploy**.
 
 > [!NOTE]
-> Cloudflare Pages sirve los archivos estáticos de cada ruta y aplica su fallback SPA
-> nativo a las rutas sin archivo. No añadas una regla global que oculte `/gerar.html`.
+> Cloudflare Pages sirve `/` y `/gerar` como archivos estáticos prerenderizados. El
+> archivo `404.html` desactiva intencionadamente el fallback SPA para que las rutas
+> inexistentes devuelvan un 404 real y no dupliquen la portada. No añadas una regla
+> global `/* /index.html`: convertiría errores 404 en respuestas 200 (soft 404).
+> `_redirects` solo conserva redirecciones de rutas antiguas hacia las secciones de la home.
 
 ---
 
@@ -123,5 +126,6 @@ Este proyecto cuenta con soporte para ser desplegado en **Vercel** de manera sim
 4. Haz clic en **Deploy**.
 
 > [!NOTE]
-> Usa Node.js 24.x para el build. [vercel.json](vercel.json) envía `/gerar` a su
-> propio HTML antes de aplicar la regla SPA general.
+> Usa Node.js 24.x para el build. [vercel.json](vercel.json) activa `cleanUrls` para
+> servir `gerar.html` como `/gerar` y no usa rewrite global: las rutas inexistentes
+> deben devolver 404 para evitar contenido duplicado y soft 404 en Google.
