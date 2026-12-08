@@ -233,7 +233,7 @@ const whatsappNumber = "554797090562";
 const whatsappMsg = encodeURIComponent("Olá! Gostaria de solicitar um orçamento.");
 const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${whatsappMsg}`;
 const googleReviewUrl = "https://g.page/r/CfSvBcbJbG_nEAI/review";
-const googleMapsUrl = "https://share.google/fG7WLTkcU2DUK1VuZ";
+const googleMapsUrl = "https://maps.app.goo.gl/7k9xgkfxqfzZFMMK8";
 
 function Index() {
   const { data: driveImages, status: galleryStatus } = useQuery({

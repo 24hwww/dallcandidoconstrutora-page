@@ -1,17 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState, useRef } from "react";
+import { useRef } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import {
-  Plus,
-  Trash2,
-  FileDown,
-  ArrowLeft,
-  Calculator,
-} from "lucide-react";
+import { Plus, Trash2, FileDown, ArrowLeft, Calculator } from "lucide-react";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
+import { formatCep, formatCpfCnpj, formatRgIe, formatTelefone } from "@/lib/input-masks";
+import { cn } from "@/lib/utils";
 
 // ── Schema ───────────────────────────────────────────────────────────
 const itemSchema = z.object({
@@ -60,13 +56,16 @@ const COMPANY = {
   site: "www.dallcandido.com.br",
 };
 
+const formControlClasses =
+  "w-full rounded-lg border border-zinc-600 bg-zinc-950 px-3 py-2 text-sm text-zinc-50 caret-zinc-100 placeholder:text-zinc-400 [color-scheme:dark] focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/60 disabled:cursor-not-allowed disabled:opacity-60";
+
 // ── Route ────────────────────────────────────────────────────────────
 export const Route = createFileRoute("/gerar")({
   component: GerarOrcamento,
 });
 
 function GerarOrcamento() {
-  const form = useForm<FormInput, any, FormData>({
+  const form = useForm<FormInput, unknown, FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       numeroOrcamento: "0001",
@@ -89,7 +88,29 @@ function GerarOrcamento() {
     },
   });
 
-  const { register, handleSubmit, watch, setValue, getValues, formState: { errors } } = form;
+  const {
+    register,
+    handleSubmit,
+    watch,
+    setValue,
+    getValues,
+    formState: { errors },
+  } = form;
+
+  const registerWithMask = (
+    name: "clienteTelefone" | "clienteCpfCnpj" | "clienteRgIe" | "clienteCep",
+    mask: (value: string) => string,
+  ) => {
+    const registration = register(name);
+
+    return {
+      ...registration,
+      onChange: (event: React.ChangeEvent<HTMLInputElement>) => {
+        event.target.value = mask(event.target.value);
+        void registration.onChange(event);
+      },
+    };
+  };
   const itens = watch("itens");
   const logoRef = useRef<HTMLImageElement | null>(null);
 
@@ -113,14 +134,13 @@ function GerarOrcamento() {
   // ── Calculations ──────────────────────────────────────────────────
   const subtotal = itens.reduce(
     (acc, item) => acc + (item.quantidade || 0) * (item.valorUnitario || 0),
-    0
+    0,
   );
   const desconto = watch("desconto") || 0;
   const acrescimo = watch("acrescimo") || 0;
   const total = subtotal - desconto + acrescimo;
 
-  const fmt = (v: number) =>
-    v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  const fmt = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
   // ── Item helpers ──────────────────────────────────────────────────
   const addItem = () => {
@@ -133,7 +153,7 @@ function GerarOrcamento() {
     if (current.length <= 1) return;
     setValue(
       "itens",
-      current.filter((_, i) => i !== idx)
+      current.filter((_, i) => i !== idx),
     );
   };
 
@@ -158,7 +178,9 @@ function GerarOrcamento() {
     if (logoDataUrl.current) {
       try {
         doc.addImage(logoDataUrl.current, "PNG", M, y, 25, 25);
-      } catch { /* ignore */ }
+      } catch {
+        /* ignore */
+      }
     }
 
     // Company info
@@ -254,7 +276,7 @@ function GerarOrcamento() {
       alternateRowStyles: { fillColor: [250, 250, 250] },
     });
 
-    y = (doc as any).lastAutoTable.finalY + 8;
+    y = (doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 8;
 
     // ── Totals ───────────────────────────────────────────────────────
     checkPage(40);
@@ -314,17 +336,14 @@ function GerarOrcamento() {
     doc.setFont("helvetica", "normal");
     doc.setFontSize(7);
     doc.setTextColor(120, 120, 120);
-    doc.text(
-      `${COMPANY.razaoSocial} | CNPJ: ${COMPANY.cnpj} | ${COMPANY.site}`,
-      W / 2,
-      footerY,
-      { align: "center" }
-    );
+    doc.text(`${COMPANY.razaoSocial} | CNPJ: ${COMPANY.cnpj} | ${COMPANY.site}`, W / 2, footerY, {
+      align: "center",
+    });
     doc.text(
       `Este orçamento não substitui contrato formal. Validade: ${formatDatePt(data.validoAte)}`,
       W / 2,
       footerY + 4,
-      { align: "center" }
+      { align: "center" },
     );
     doc.setTextColor(0, 0, 0);
 
@@ -334,19 +353,19 @@ function GerarOrcamento() {
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-screen bg-zinc-950 text-zinc-50">
       {/* Top bar */}
-      <header className="sticky top-0 z-50 bg-black/95 backdrop-blur-md border-b border-border">
+      <header className="sticky top-0 z-50 bg-black/95 backdrop-blur-md border-b border-zinc-800">
         <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-4">
             <a
               href="/"
-              className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground transition text-sm"
+              className="inline-flex items-center gap-2 text-zinc-300 hover:text-zinc-50 transition text-sm"
             >
               <ArrowLeft className="w-4 h-4" />
               Voltar
             </a>
-            <div className="w-px h-6 bg-border" />
+            <div className="w-px h-6 bg-zinc-700" />
             <div className="flex items-center gap-2">
               <img
                 src="/logo-square.png"
@@ -385,16 +404,27 @@ function GerarOrcamento() {
                 <Input {...register("clienteNome")} placeholder="Nome completo" />
               </Field>
               <Field label="Telefone" error={errors.clienteTelefone?.message}>
-                <Input {...register("clienteTelefone")} placeholder="(00) 00000-0000" />
+                <Input
+                  {...registerWithMask("clienteTelefone", formatTelefone)}
+                  inputMode="tel"
+                  placeholder="(00) 00000-0000"
+                />
               </Field>
               <Field label="E-mail" error={errors.clienteEmail?.message}>
                 <Input {...register("clienteEmail")} type="email" placeholder="email@exemplo.com" />
               </Field>
               <Field label="CPF/CNPJ" error={errors.clienteCpfCnpj?.message}>
-                <Input {...register("clienteCpfCnpj")} placeholder="000.000.000-00" />
+                <Input
+                  {...registerWithMask("clienteCpfCnpj", formatCpfCnpj)}
+                  inputMode="numeric"
+                  placeholder="000.000.000-00 ou 00.000.000/0000-00"
+                />
               </Field>
               <Field label="RG/IE" error={errors.clienteRgIe?.message}>
-                <Input {...register("clienteRgIe")} placeholder="00.000.000-0" />
+                <Input
+                  {...registerWithMask("clienteRgIe", formatRgIe)}
+                  placeholder="00.000.000-0"
+                />
               </Field>
               <Field label="Endereço" error={errors.clienteEndereco?.message}>
                 <Input {...register("clienteEndereco")} placeholder="Rua, número" />
@@ -409,7 +439,11 @@ function GerarOrcamento() {
                 <Input {...register("clienteEstado")} placeholder="UF" maxLength={2} />
               </Field>
               <Field label="CEP" error={errors.clienteCep?.message}>
-                <Input {...register("clienteCep")} placeholder="00000-000" />
+                <Input
+                  {...registerWithMask("clienteCep", formatCep)}
+                  inputMode="numeric"
+                  placeholder="00000-000"
+                />
               </Field>
             </div>
           </Section>
@@ -418,7 +452,7 @@ function GerarOrcamento() {
           <Section title="Itens do Orçamento">
             <div className="space-y-3">
               {/* Header row */}
-              <div className="hidden sm:grid grid-cols-[40px_1fr_80px_100px_100px_40px] gap-3 px-3 text-xs font-semibold text-muted-foreground">
+              <div className="hidden sm:grid grid-cols-[40px_1fr_80px_100px_100px_40px] gap-3 px-3 text-xs font-semibold text-zinc-300">
                 <span>#</span>
                 <span>Produto / Serviço</span>
                 <span className="text-center">Quant.</span>
@@ -430,9 +464,9 @@ function GerarOrcamento() {
               {itens.map((_item, idx) => (
                 <div
                   key={idx}
-                  className="grid grid-cols-1 sm:grid-cols-[40px_1fr_80px_100px_100px_40px] gap-3 items-center p-3 rounded-lg border border-border bg-card"
+                  className="grid grid-cols-1 sm:grid-cols-[40px_1fr_80px_100px_100px_40px] gap-3 items-center p-3 rounded-lg border border-zinc-700 bg-zinc-950/70"
                 >
-                  <span className="text-sm font-bold text-muted-foreground hidden sm:block text-center">
+                  <span className="text-sm font-bold text-zinc-400 hidden sm:block text-center">
                     {idx + 1}
                   </span>
                   <Input
@@ -456,29 +490,25 @@ function GerarOrcamento() {
                     className="text-right"
                   />
                   <div className="text-right text-sm font-medium tabular-nums">
-                    {fmt(
-                      (itens[idx]?.quantidade || 0) * (itens[idx]?.valorUnitario || 0)
-                    )}
+                    {fmt((itens[idx]?.quantidade || 0) * (itens[idx]?.valorUnitario || 0))}
                   </div>
                   <button
                     type="button"
                     onClick={() => removeItem(idx)}
                     disabled={itens.length <= 1}
-                    className="w-8 h-8 rounded-md flex items-center justify-center text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition disabled:opacity-30 disabled:cursor-not-allowed"
+                    className="w-8 h-8 rounded-md flex items-center justify-center text-zinc-400 hover:text-red-400 hover:bg-red-950/40 transition disabled:opacity-30 disabled:cursor-not-allowed"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
                 </div>
               ))}
 
-              {errors.itens && (
-                <p className="text-sm text-destructive">{errors.itens.message}</p>
-              )}
+              {errors.itens && <p className="text-sm text-destructive">{errors.itens.message}</p>}
 
               <button
                 type="button"
                 onClick={addItem}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-md border border-dashed border-border text-sm text-muted-foreground hover:text-foreground hover:border-primary/60 transition"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-md border border-dashed border-zinc-600 text-sm text-zinc-300 hover:text-zinc-50 hover:border-primary transition"
               >
                 <Plus className="w-4 h-4" />
                 Adicionar item
@@ -508,9 +538,9 @@ function GerarOrcamento() {
                 />
               </Field>
               <div className="flex flex-col justify-end">
-                <div className="p-4 rounded-xl border-2 border-primary bg-primary/5">
-                  <p className="text-xs text-muted-foreground mb-1">Total</p>
-                  <p className="text-2xl font-bold text-primary tabular-nums">{fmt(total)}</p>
+                <div className="p-4 rounded-xl border-2 border-primary/80 bg-primary/10">
+                  <p className="text-xs text-zinc-300 mb-1">Total</p>
+                  <p className="text-2xl font-bold text-red-400 tabular-nums">{fmt(total)}</p>
                 </div>
               </div>
             </div>
@@ -522,7 +552,7 @@ function GerarOrcamento() {
               {...register("observacoes")}
               rows={4}
               placeholder="Condições de pagamento, prazo de entrega, garantias, observações gerais..."
-              className="w-full rounded-lg border border-border bg-card px-4 py-3 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 resize-y"
+              className={cn(formControlClasses, "px-4 py-3 resize-y")}
             />
           </Section>
 
@@ -530,8 +560,7 @@ function GerarOrcamento() {
           <div className="flex justify-end pb-10">
             <button
               type="submit"
-              className="inline-flex items-center gap-2 px-8 py-3.5 rounded-md font-semibold text-primary-foreground transition hover:scale-[1.02]"
-              style={{ background: "var(--gradient-red)", boxShadow: "var(--shadow-red)" }}
+              className="inline-flex items-center gap-2 px-8 py-3.5 rounded-md font-semibold text-white bg-red-700 shadow-lg shadow-red-950/40 transition hover:scale-[1.02] hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-red-300 focus:ring-offset-2 focus:ring-offset-zinc-950"
             >
               <FileDown className="w-5 h-5" />
               Gerar PDF
@@ -555,7 +584,10 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <div className="rounded-2xl border border-border bg-card p-6 space-y-4" style={{ boxShadow: "var(--shadow-card)" }}>
+    <div
+      className="rounded-2xl border border-zinc-700 bg-zinc-900 p-6 space-y-4"
+      style={{ boxShadow: "var(--shadow-card)" }}
+    >
       <h2 className="text-lg font-semibold flex items-center gap-2">
         {icon}
         {title}
@@ -576,21 +608,15 @@ function Field({
 }) {
   return (
     <div className="space-y-1.5">
-      <label className="text-sm font-medium text-muted-foreground">{label}</label>
+      <label className="text-sm font-medium text-zinc-200">{label}</label>
       {children}
-      {error && <p className="text-xs text-destructive">{error}</p>}
+      {error && <p className="text-xs text-red-400">{error}</p>}
     </div>
   );
 }
 
-const Input = ({
-  className = "",
-  ...props
-}: React.InputHTMLAttributes<HTMLInputElement>) => (
-  <input
-    className={`w-full rounded-lg border border-border bg-card px-3 py-2 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 ${className}`}
-    {...props}
-  />
+const Input = ({ className = "", ...props }: React.InputHTMLAttributes<HTMLInputElement>) => (
+  <input className={cn(formControlClasses, className)} {...props} />
 );
 
 function formatDatePt(dateStr: string): string {
